@@ -480,6 +480,7 @@ class ScanOrchestrator:
         """Store nuclei findings as Vulnerability records."""
         now = _now()
         inserted = 0
+        seen_in_batch: set = set()  # dedup within current nuclei output
 
         for finding in findings:
             # Try to resolve asset from matched_at URL
@@ -512,6 +513,12 @@ class ScanOrchestrator:
                         port = port_result.scalar_one_or_none()
                         if port:
                             port_id = port.id
+
+            # Dedup within current batch (nuclei may output duplicates)
+            batch_key = (finding.template_id, finding.matched_at)
+            if batch_key in seen_in_batch:
+                continue
+            seen_in_batch.add(batch_key)
 
             # Check for existing vuln with same (project_id, template_id, matched_at)
             # Use project_id (not scan_id) so re-scanning the same target doesn't create duplicates
