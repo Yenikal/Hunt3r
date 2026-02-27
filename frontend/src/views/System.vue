@@ -162,6 +162,24 @@
       </div>
     </el-card>
 
+    <!-- 修改密码 -->
+    <el-card shadow="never" class="section">
+      <template #header><span class="card-title">🔑 修改密码</span></template>
+      <el-form label-width="80px" style="max-width:420px">
+        <el-form-item label="新密码">
+          <el-input v-model="newPassword" type="password" show-password placeholder="至少 6 位" />
+        </el-form-item>
+        <el-form-item label="确认密码">
+          <el-input v-model="confirmPassword" type="password" show-password placeholder="再次输入新密码" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :loading="changingPassword" @click="handleChangePassword">
+            修改密码
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+
     <!-- Webhook 编辑弹窗 -->
     <el-dialog v-model="webhookDialogVisible" :title="editingWebhook?.id ? '编辑 Webhook' : '添加 Webhook'" width="480px">
       <el-form :model="webhookForm" label-width="100px">
@@ -198,8 +216,10 @@ import {
   getHealth, getMetrics, updateBinaries, updateTemplatesSystem, reindexTemplates,
   getClaudeSettings, saveClaudeKey,
   getWebhooks, createWebhook, updateWebhook, deleteWebhook, testWebhook,
+  changePassword,
 } from '@/api'
-import { getApiKey, setApiKey } from '@/api'
+import { getApiKey, setApiKey, logout } from '@/api'
+import { useRouter } from 'vue-router'
 
 const loading = ref(false)
 const health = ref(null)
@@ -213,6 +233,33 @@ const claudeKeyInput = ref('')
 const claudeConfigured = ref(false)
 const claudePreview = ref('')
 const savingClaude = ref(false)
+
+const router = useRouter()
+const newPassword = ref('')
+const confirmPassword = ref('')
+const changingPassword = ref(false)
+
+async function handleChangePassword() {
+  if (newPassword.value.length < 6) {
+    ElMessage.warning('密码长度至少 6 位')
+    return
+  }
+  if (newPassword.value !== confirmPassword.value) {
+    ElMessage.warning('两次密码输入不一致')
+    return
+  }
+  changingPassword.value = true
+  try {
+    await changePassword(newPassword.value)
+    ElMessage.success('密码已修改，请重新登录')
+    newPassword.value = ''
+    confirmPassword.value = ''
+    logout()
+    router.push('/login')
+  } finally {
+    changingPassword.value = false
+  }
+}
 
 // Webhook state
 const webhooks = ref([])

@@ -104,6 +104,26 @@ async def update_templates():
     return {"success": success}
 
 
+class PasswordPayload(BaseModel):
+    new_password: str
+
+
+@router.put("/settings/password", dependencies=[Depends(verify_api_key)])
+async def change_password(payload: PasswordPayload, db: AsyncSession = Depends(get_db)):
+    """修改登录密码（存入 system_settings.api_key_override）"""
+    if not payload.new_password.strip():
+        raise HTTPException(status_code=400, detail="密码不能为空")
+    row = await db.get(SystemSetting, "api_key_override")
+    if row:
+        row.value = payload.new_password
+        row.updated_at = datetime.utcnow()
+    else:
+        row = SystemSetting(key="api_key_override", value=payload.new_password)
+        db.add(row)
+    await db.commit()
+    return {"success": True}
+
+
 class ClaudeKeyPayload(BaseModel):
     api_key: str
 

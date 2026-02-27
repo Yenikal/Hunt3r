@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
+  { path: '/login', name: 'Login', component: () => import('@/views/Login.vue') },
   {
     path: '/',
     component: () => import('@/components/AppLayout.vue'),
@@ -19,7 +20,16 @@ const routes = [
   },
 ]
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(),
   routes,
 })
+
+router.beforeEach((to, _from, next) => {
+  if (to.path === '/login') return next()
+  const key = localStorage.getItem('hunt3r_api_key')
+  if (!key) return next('/login')
+  next()
+})
+
+export default router

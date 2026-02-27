@@ -1,14 +1,28 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
-const DEFAULT_API_KEY = 'LnOCMlFfuELmLg8LGHJDmtToKtwwQDpU6PKHw0AdG7w'
-
 export function getApiKey() {
-  return localStorage.getItem('hunt3r_api_key') || DEFAULT_API_KEY
+  return localStorage.getItem('hunt3r_api_key') || ''
 }
 
 export function setApiKey(key) {
   localStorage.setItem('hunt3r_api_key', key)
+}
+
+export async function loginWithKey(key) {
+  const res = await axios.get('/api/v1/system/metrics', {
+    headers: { 'X-API-Key': key },
+    validateStatus: s => s === 200,
+  })
+  if (res.status === 200) {
+    localStorage.setItem('hunt3r_api_key', key)
+    return true
+  }
+  return false
+}
+
+export function logout() {
+  localStorage.removeItem('hunt3r_api_key')
 }
 
 const http = axios.create({
@@ -39,6 +53,7 @@ export const updateBinaries = () => http.post('/system/binaries/update')
 export const updateTemplatesSystem = () => http.post('/system/templates/update')
 export const getClaudeSettings = () => http.get('/system/settings/claude', { skipErrorHandler: true })
 export const saveClaudeKey = (key) => http.put('/system/settings/claude', { api_key: key })
+export const changePassword = (newPwd) => http.put('/system/settings/password', { new_password: newPwd })
 export const getWebhooks = () => http.get('/system/webhooks', { skipErrorHandler: true })
 export const createWebhook = (data) => http.post('/system/webhooks', data)
 export const updateWebhook = (id, data) => http.put(`/system/webhooks/${id}`, data)

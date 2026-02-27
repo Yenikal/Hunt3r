@@ -63,6 +63,9 @@
           <el-tooltip content="API Key 设置" placement="bottom">
             <el-button :icon="Key" circle size="small" @click="showSettings = true" />
           </el-tooltip>
+          <el-tooltip content="退出登录" placement="bottom">
+            <el-button :icon="SwitchButton" circle size="small" @click="handleLogout" />
+          </el-tooltip>
           <el-tag :type="healthType" size="small" class="health-tag">
             <span class="health-inner">
               <el-icon v-if="healthType === 'success'"><CircleCheck /></el-icon>
@@ -96,13 +99,14 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { Key, Link } from '@element-plus/icons-vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Key, Link, SwitchButton } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getHealth } from '@/api'
-import { getApiKey, setApiKey } from '@/api'
+import { getApiKey, setApiKey, logout } from '@/api'
 
 const route = useRoute()
+const router = useRouter()
 const showSettings = ref(false)
 const tmpApiKey = ref(getApiKey())
 const healthOk = ref(null)
@@ -147,6 +151,11 @@ function saveApiKey() {
   showSettings.value = false
   ElMessage.success('API Key 已保存')
   checkHealth()
+}
+
+function handleLogout() {
+  logout()
+  router.push('/login')
 }
 
 let healthTimer = null
