@@ -1,7 +1,10 @@
 """FastAPI application entry point."""
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -54,7 +57,7 @@ async def hunt3r_error_handler(request: Request, exc: Hunt3rError):
 app.include_router(api_router)
 
 
-@app.get("/", include_in_schema=False)
+@app.get("/api", include_in_schema=False)
 async def root():
     return {
         "name": settings.APP_NAME,
@@ -62,3 +65,9 @@ async def root():
         "docs": "/docs",
         "health": "/api/v1/system/health",
     }
+
+
+# Serve frontend static files (must be mounted last)
+_frontend_dist = Path(__file__).parent.parent / "frontend" / "dist"
+if _frontend_dist.exists():
+    app.mount("/", StaticFiles(directory=str(_frontend_dist), html=True), name="frontend")

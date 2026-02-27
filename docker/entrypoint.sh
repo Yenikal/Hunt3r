@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "=== CDTU Startup ==="
+echo "=== Hunt3r Startup ==="
 
 # Run Alembic migrations
 echo "Running database migrations..."

@@ -30,7 +30,7 @@ class Settings(BaseSettings):
 
     # Binary paths
     BINARIES_DIR: Path = Path("/app/binaries")
-    GOGO_VERSION: str = "v1.1.0"
+    GOGO_VERSION: str = "v0.0.0-nightly.20260122"
     NUCLEI_VERSION: str = "v3.3.5"
     AUTO_DOWNLOAD_BINARIES_ON_STARTUP: bool = True
 
