@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  hunt3r:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: hunt3r:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - hunt3r_data:/app/data
+      - hunt3r_binaries:/app/binaries
+      - hunt3r_templates:/app/templates
+      - hunt3r_logs:/app/logs
+    env_file:
+      - .env
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/system/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  hunt3r_data:
+  hunt3r_binaries:
+  hunt3r_templates:
+  hunt3r_logs:

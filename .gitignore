@@ -1,0 +1,48 @@
+# Environment
+.env
+
+# Runtime data
+data/
+logs/
+
+# Binaries (auto-downloaded on startup)
+binaries/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# Nuclei templates (large, auto-updated)
+templates/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SQLite WAL files
+*.db-wal
+*.db-shm
+
+# Claude Code / editor local settings
+.claude/
+.sock.lock
+*.lock

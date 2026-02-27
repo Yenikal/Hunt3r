@@ -1,0 +1,23 @@
+version: "3.9"
+
+# Development overrides: hot reload, bind mounts
+services:
+  hunt3r:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    volumes:
+      - .:/app                     # Live code reload
+      - hunt3r_data:/app/data
+      - hunt3r_binaries:/app/binaries
+      - hunt3r_templates:/app/templates
+      - hunt3r_logs:/app/logs
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 1
+      --reload
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
